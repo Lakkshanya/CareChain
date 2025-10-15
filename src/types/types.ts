@@ -1,5 +1,7 @@
+// src/types/types.ts
 export type RootStackParamList = {
   SignUp: undefined;
+  Login: undefined; // Add this line
   Main: undefined;
 };
 

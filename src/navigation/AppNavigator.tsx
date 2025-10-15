@@ -9,6 +9,7 @@ import { View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import SignUpScreen from '../screens/SignUpScreen';
+import LoginScreen from '../screens/LoginScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ApplicantsScreen from '../screens/ApplicantsScreen';
 import FindCandidatesScreen from '../screens/FindCandidatesScreen';
@@ -32,7 +33,7 @@ const MainTabs = () => {
       screenOptions={{
         headerShown: false,
         tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: '#0EA5E9',
+        tabBarActiveTintColor: '#1E40AF',
         tabBarInactiveTintColor: '#94A3B8',
         tabBarLabelStyle: styles.tabBarLabel,
         tabBarIconStyle: styles.tabBarIcon,
@@ -46,7 +47,7 @@ const MainTabs = () => {
             <View style={focused ? styles.activeTabIcon : undefined}>
               {focused && (
                 <LinearGradient
-                  colors={['#0EA5E9', '#0284C7']}
+                  colors={['#1E40AF', '#1E3A8A']}
                   style={styles.activeTabBackground}
                 />
               )}
@@ -63,7 +64,7 @@ const MainTabs = () => {
             <View style={focused ? styles.activeTabIcon : undefined}>
               {focused && (
                 <LinearGradient
-                  colors={['#0EA5E9', '#0284C7']}
+                  colors={['#1E40AF', '#1E3A8A']}
                   style={styles.activeTabBackground}
                 />
               )}
@@ -80,7 +81,7 @@ const MainTabs = () => {
             <View style={focused ? styles.activeTabIcon : undefined}>
               {focused && (
                 <LinearGradient
-                  colors={['#0EA5E9', '#0284C7']}
+                  colors={['#1E40AF', '#1E3A8A']}
                   style={styles.activeTabBackground}
                 />
               )}
@@ -97,7 +98,7 @@ const MainTabs = () => {
             <View style={focused ? styles.activeTabIcon : undefined}>
               {focused && (
                 <LinearGradient
-                  colors={['#0EA5E9', '#0284C7']}
+                  colors={['#1E40AF', '#1E3A8A']}
                   style={styles.activeTabBackground}
                 />
               )}
@@ -114,7 +115,7 @@ const MainTabs = () => {
             <View style={focused ? styles.activeTabIcon : undefined}>
               {focused && (
                 <LinearGradient
-                  colors={['#0EA5E9', '#0284C7']}
+                  colors={['#1E40AF', '#1E3A8A']}
                   style={styles.activeTabBackground}
                 />
               )}
@@ -133,6 +134,7 @@ const AppNavigator = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
+        initialRouteName="SignUp"
         screenOptions={{
           headerShown: false,
           gestureEnabled: true,
@@ -153,8 +155,24 @@ const AppNavigator = () => {
           },
         }}
       >
-        <Stack.Screen name="SignUp" component={SignUpScreen} />
-        <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen 
+          name="SignUp" 
+          component={SignUpScreen}
+          options={{
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen 
+          name="Login" 
+          component={LoginScreen}
+        />
+        <Stack.Screen 
+          name="Main" 
+          component={MainTabs}
+          options={{
+            gestureEnabled: false,
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

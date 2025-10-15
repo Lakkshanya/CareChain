@@ -9,6 +9,7 @@ import {
   ScrollView,
   TextInput,
   Animated,
+  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,58 +17,75 @@ import { Ionicons } from '@expo/vector-icons';
 const MessagesScreen: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<'All' | 'Unread'>('All');
   const [searchQuery, setSearchQuery] = useState('');
-
-  const messages = [
+  const [messages, setMessages] = useState([
     {
       id: '1',
       title: 'Urgent: ER Physician Needed',
       sender: 'Dr. Amelia Carter',
-      preview: 'Thank you for considering my application...',
+      preview: 'Thank you for considering my application for the ER Physician position...',
       time: '2m ago',
       unread: true,
-      color: ['#F59E0B', '#D97706'],
     },
     {
       id: '2',
       title: 'Application for Pediatrician',
       sender: 'Dr. Ethan Bennett',
-      preview: 'I am writing to express my interest...',
+      preview: 'I am writing to express my interest in the Pediatrician role...',
       time: '1h ago',
       unread: true,
-      color: ['#8B5CF6', '#7C3AED'],
     },
     {
       id: '3',
-      title: 'New Message: Cardiology Position',
+      title: 'Cardiology Position Interview',
       sender: 'Dr. Olivia Hayes',
-      preview: 'I would like to schedule an interview...',
+      preview: 'I would like to schedule an interview for next week...',
       time: '3h ago',
       unread: false,
-      color: ['#06B6D4', '#0891B2'],
     },
     {
       id: '4',
-      title: 'Document Received',
+      title: 'Documents Submitted',
       sender: 'Dr. Noah Thompson',
-      preview: 'All required documents have been submitted...',
+      preview: 'All required documents have been submitted for review...',
       time: '1d ago',
       unread: false,
-      color: ['#10B981', '#059669'],
     },
     {
       id: '5',
-      title: 'Image Shared',
+      title: 'Credential Verification',
       sender: 'Dr. Sophia Clark',
-      preview: 'Please find the attached credentials...',
+      preview: 'Please find the attached credentials for verification...',
       time: '2d ago',
       unread: false,
-      color: ['#EC4899', '#DB2777'],
     },
-  ];
+  ]);
 
   const filteredMessages = activeFilter === 'Unread' 
     ? messages.filter(msg => msg.unread)
-    : messages;
+    : messages.filter(msg => 
+        msg.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        msg.sender.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        msg.preview.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+  const handleMessagePress = (messageId: string, messageTitle: string) => {
+    // Mark as read when pressed
+    setMessages(prev => prev.map(msg =>
+      msg.id === messageId ? { ...msg, unread: false } : msg
+    ));
+    Alert.alert('Message', `Opening: ${messageTitle}`);
+  };
+
+  const handleNewMessage = () => {
+    Alert.alert('New Message', 'Compose new message feature would open here');
+  };
+
+  const markAllAsRead = () => {
+    setMessages(prev => prev.map(msg => ({ ...msg, unread: false })));
+    Alert.alert('Success', 'All messages marked as read');
+  };
+
+  const getUnreadCount = () => messages.filter(msg => msg.unread).length;
 
   const MessageCard = ({ message }: any) => {
     const scaleAnim = new Animated.Value(1);
@@ -91,24 +109,28 @@ const MessagesScreen: React.FC = () => {
         activeOpacity={0.9}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
+        onPress={() => handleMessagePress(message.id, message.title)}
       >
         <Animated.View style={[styles.messageCard, { transform: [{ scale: scaleAnim }] }]}>
           <LinearGradient
-            colors={message.color}
+            colors={['#1E40AF', '#1E3A8A']}
             style={styles.messageAvatar}
           >
-            <Ionicons name="person" size={28} color="#FFF" />
+            <Ionicons name="person" size={24} color="#FFF" />
           </LinearGradient>
 
           <View style={styles.messageContent}>
             <View style={styles.messageHeader}>
-              <Text 
-                style={[styles.messageTitle, message.unread && styles.unreadTitle]}
-                numberOfLines={1}
-              >
-                {message.title}
-              </Text>
-              {message.unread && <View style={styles.unreadDot} />}
+              <View style={styles.messageTitleContainer}>
+                <Text 
+                  style={[styles.messageTitle, message.unread && styles.unreadTitle]}
+                  numberOfLines={1}
+                >
+                  {message.title}
+                </Text>
+                {message.unread && <View style={styles.unreadDot} />}
+              </View>
+              <Text style={styles.messageTime}>{message.time}</Text>
             </View>
 
             <Text style={styles.messageSender}>{message.sender}</Text>
@@ -116,11 +138,9 @@ const MessagesScreen: React.FC = () => {
             <Text style={styles.messagePreview} numberOfLines={1}>
               {message.preview}
             </Text>
-
-            <Text style={styles.messageTime}>{message.time}</Text>
           </View>
 
-          <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
+          <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
         </Animated.View>
       </TouchableOpacity>
     );
@@ -130,23 +150,43 @@ const MessagesScreen: React.FC = () => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Messages</Text>
-        <TouchableOpacity style={styles.newMessageButton}>
-          <Ionicons name="add" size={28} color="#0EA5E9" />
-        </TouchableOpacity>
+        <View>
+          <Text style={styles.headerTitle}>Messages</Text>
+          <Text style={styles.headerSubtitle}>
+            {getUnreadCount()} unread {getUnreadCount() === 1 ? 'message' : 'messages'}
+          </Text>
+        </View>
+        <View style={styles.headerActions}>
+          {getUnreadCount() > 0 && (
+            <TouchableOpacity style={styles.markReadButton} onPress={markAllAsRead}>
+              <Text style={styles.markReadText}>Mark all read</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={styles.newMessageButton} onPress={handleNewMessage}>
+            <Ionicons name="add" size={24} color="#1E40AF" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={20} color="#94A3B8" style={styles.searchIcon} />
+          <Ionicons name="search" size={18} color="#94A3B8" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search messages"
+            placeholder="Search messages, senders..."
             placeholderTextColor="#94A3B8"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity 
+              onPress={() => setSearchQuery('')}
+              style={styles.clearButton}
+            >
+              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
@@ -157,8 +197,11 @@ const MessagesScreen: React.FC = () => {
           onPress={() => setActiveFilter('All')}
         >
           <Text style={[styles.filterTabText, activeFilter === 'All' && styles.activeFilterTabText]}>
-            All
+            All Messages
           </Text>
+          <View style={styles.filterCount}>
+            <Text style={styles.filterCountText}>{messages.length}</Text>
+          </View>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -168,6 +211,11 @@ const MessagesScreen: React.FC = () => {
           <Text style={[styles.filterTabText, activeFilter === 'Unread' && styles.activeFilterTabText]}>
             Unread
           </Text>
+          {getUnreadCount() > 0 && (
+            <View style={styles.filterCount}>
+              <Text style={styles.filterCountText}>{getUnreadCount()}</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -177,9 +225,22 @@ const MessagesScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {filteredMessages.map((message) => (
-          <MessageCard key={message.id} message={message} />
-        ))}
+        {filteredMessages.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons name="chatbubble-ellipses-outline" size={64} color="#CBD5E1" />
+            <Text style={styles.emptyStateTitle}>
+              {activeFilter === 'Unread' ? 'No unread messages' : 'No messages found'}
+            </Text>
+            <Text style={styles.emptyStateText}>
+              {searchQuery ? 'Try adjusting your search terms' : 
+               activeFilter === 'Unread' ? 'All messages have been read' : 'Your messages will appear here'}
+            </Text>
+          </View>
+        ) : (
+          filteredMessages.map((message) => (
+            <MessageCard key={message.id} message={message} />
+          ))
+        )}
       </ScrollView>
     </View>
   );
@@ -188,7 +249,7 @@ const MessagesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
   },
   header: {
     flexDirection: 'row',
@@ -199,36 +260,76 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#F1F5F9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
   },
   headerTitle: {
     fontSize: 22,
     fontWeight: '700',
     color: '#0F172A',
   },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#64748B',
+    marginTop: 2,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  markReadButton: {
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+  },
+  markReadText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#475569',
+  },
   newMessageButton: {
-    padding: 4,
+    padding: 6,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
   },
   searchContainer: {
     paddingHorizontal: 20,
     paddingVertical: 16,
     backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F8FAFC',
     borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 48,
+    paddingHorizontal: 14,
+    height: 44,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
   },
   searchIcon: {
-    marginRight: 12,
+    marginRight: 10,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
     color: '#1E293B',
+    fontWeight: '500',
+  },
+  clearButton: {
+    padding: 2,
   },
   filterContainer: {
     flexDirection: 'row',
@@ -236,25 +337,45 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#F1F5F9',
     gap: 12,
   },
   filterTab: {
-    paddingHorizontal: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 10,
     backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    gap: 6,
   },
   activeFilterTab: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#EFF6FF',
+    borderColor: '#1E40AF',
   },
   filterTabText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: '#64748B',
   },
   activeFilterTabText: {
-    color: '#0284C7',
+    color: '#1E40AF',
+  },
+  filterCount: {
+    backgroundColor: '#1E40AF',
+    borderRadius: 8,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  filterCountText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   scrollView: {
     flex: 1,
@@ -270,6 +391,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
@@ -277,12 +400,17 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   messageAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
+    shadowColor: '#1E40AF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   messageContent: {
     flex: 1,
@@ -290,14 +418,20 @@ const styles = StyleSheet.create({
   messageHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 4,
+  },
+  messageTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 8,
   },
   messageTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#64748B',
     flex: 1,
-    marginRight: 8,
   },
   unreadTitle: {
     fontWeight: '700',
@@ -307,22 +441,41 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#0EA5E9',
+    backgroundColor: '#1E40AF',
+    marginLeft: 6,
   },
   messageSender: {
     fontSize: 14,
-    fontWeight: '500',
-    color: '#64748B',
+    fontWeight: '600',
+    color: '#1E40AF',
     marginBottom: 4,
   },
   messagePreview: {
     fontSize: 14,
     color: '#94A3B8',
-    marginBottom: 6,
+    marginBottom: 2,
   },
   messageTime: {
     fontSize: 12,
-    color: '#CBD5E1',
+    color: '#94A3B8',
+    fontWeight: '500',
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyStateTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#64748B',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyStateText: {
+    fontSize: 14,
+    color: '#94A3B8',
+    textAlign: 'center',
   },
 });
 
